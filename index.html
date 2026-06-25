@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>QUAKE CITY</title>
+
+    <style>
+        * {
+
+            box-sizing: border-box;
+
+        }
+
+        body {
+
+            margin: 0;
+
+            background: #f7f7f5;
+
+            font-family: Helvetica, Arial, sans-serif;
+
+            color: #000;
+
+        }
+
+        /* ローディング画面のスタイル */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #e8d4a8 0%, #f0e0b8 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        @media (orientation: portrait) {
+            .loading-screen {
+                aspect-ratio: 16 / 9;
+                width: 100%;
+                height: auto;
+                max-height: 100vh;
+            }
+        }
+
+        @media (orientation: landscape) {
+            .loading-screen {
+                aspect-ratio: 16 / 9;
+                width: 100%;
+                height: auto;
+                max-height: 100vh;
+            }
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .squares-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .grid-wrapper {
+            display: grid;
+            grid-template-columns: repeat(6, 40px);
+            grid-template-rows: repeat(6, 40px);
+            gap: 8px;
+            position: absolute;
+        }
+
+        /* 四角形スタイル */
+        .square {
+            width: 100%;
+            height: 100%;
+            border-radius: 2px;
+            position: relative;
+        }
+
+        @keyframes windBlow1 {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(300px, -120vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes windBlow2 {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-250px, -120vh) rotate(-360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes windBlow3 {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(400px, -130vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes windBlow4 {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(-320px, -110vh) rotate(-360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes windBlow5 {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(350px, -125vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .page {
+
+            width: min(90vw, 760px);
+
+            margin: 40px auto 80px;
+
+            position: relative;
+
+        }
+
+        .grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(7, 1fr);
+
+            grid-auto-rows: 86px;
+
+            gap: 6px;
+
+        }
+
+        .tile {
+
+            background-image: url("your-image.jpg");
+
+            background-size: 760px auto;
+
+            filter: grayscale(100%);
+
+            opacity: 0.9;
+
+        }
+
+        .t1 {
+            grid-column: 1;
+            grid-row: 1;
+            background-position: 0 0;
+        }
+
+        .t2 {
+            grid-column: 3;
+            grid-row: 1;
+            background-position: -180px 0;
+        }
+
+        .t3 {
+            grid-column: 4;
+            grid-row: 1;
+            background-position: -260px 0;
+        }
+
+        .t4 {
+            grid-column: 5;
+            grid-row: 1;
+            background-position: -350px 0;
+        }
+
+        .t5 {
+            grid-column: 6;
+            grid-row: 1;
+            background-position: -440px 0;
+        }
+
+        .t6 {
+            grid-column: 1;
+            grid-row: 2;
+            background-position: 0 -90px;
+        }
+
+        .t7 {
+            grid-column: 2;
+            grid-row: 2;
+            background-position: -90px -90px;
+        }
+
+        .t8 {
+            grid-column: 3;
+            grid-row: 2;
+            background-position: -180px -90px;
+        }
+
+        .t9 {
+            grid-column: 5;
+            grid-row: 2;
+            background-position: -350px -90px;
+        }
+
+        .t10 {
+            grid-column: 6;
+            grid-row: 2;
+            background-position: -440px -90px;
+        }
+
+        .t11 {
+            grid-column: 7;
+            grid-row: 2;
+            background-position: -530px -90px;
+        }
+
+        .t12 {
+            grid-column: 1;
+            grid-row: 3;
+            background-position: 0 -180px;
+        }
+
+        .t13 {
+            grid-column: 2;
+            grid-row: 3;
+            background-position: -90px -180px;
+        }
+
+        .t14 {
+            grid-column: 3;
+            grid-row: 3;
+            background-position: -180px -180px;
+        }
+
+        .t15 {
+            grid-column: 4;
+            grid-row: 3;
+            background-position: -270px -180px;
+        }
+
+        .t16 {
+            grid-column: 5;
+            grid-row: 3;
+            background-position: -360px -180px;
+        }
+
+        .t17 {
+            grid-column: 6;
+            grid-row: 3;
+            background-position: -450px -180px;
+        }
+
+        .t18 {
+            grid-column: 7;
+            grid-row: 3;
+            background-position: -540px -180px;
+        }
+
+        .t19 {
+            grid-column: 1;
+            grid-row: 5;
+            background-position: 0 -360px;
+        }
+
+        .t20 {
+            grid-column: 3;
+            grid-row: 5;
+            background-position: -180px -360px;
+        }
+
+        .t21 {
+            grid-column: 4;
+            grid-row: 5;
+            background-position: -270px -360px;
+        }
+
+        .t22 {
+            grid-column: 6;
+            grid-row: 5;
+            background-position: -450px -360px;
+        }
+
+        .t23 {
+            grid-column: 7;
+            grid-row: 5;
+            background-position: -540px -360px;
+        }
+
+        .t24 {
+            grid-column: 1;
+            grid-row: 6;
+            background-position: 0 -450px;
+        }
+
+        .t25 {
+            grid-column: 3;
+            grid-row: 6;
+            background-position: -180px -450px;
+        }
+
+        .t26 {
+            grid-column: 4;
+            grid-row: 6;
+            background-position: -270px -450px;
+        }
+
+        .t27 {
+            grid-column: 5;
+            grid-row: 6;
+            background-position: -360px -450px;
+        }
+
+        .t28 {
+            grid-column: 7;
+            grid-row: 6;
+            background-position: -540px -450px;
+        }
+
+        .t29 {
+            grid-column: 1;
+            grid-row: 8;
+            background-position: 0 -630px;
+        }
+
+        .t30 {
+            grid-column: 2;
+            grid-row: 8;
+            background-position: -90px -630px;
+        }
+
+        .t31 {
+            grid-column: 5;
+            grid-row: 8;
+            background-position: -360px -630px;
+        }
+
+        .t32 {
+            grid-column: 1;
+            grid-row: 9;
+            background-position: 0 -720px;
+        }
+
+        .t33 {
+            grid-column: 4;
+            grid-row: 9;
+            background-position: -270px -720px;
+        }
+
+        .t34 {
+            grid-column: 5;
+            grid-row: 10;
+            background-position: -360px -810px;
+        }
+
+        .year {
+
+            position: absolute;
+
+            top: -35px;
+
+            left: 39%;
+
+            font-size: 58px;
+
+            font-weight: 900;
+
+            letter-spacing: 0.34em;
+
+            line-height: 1;
+
+        }
+
+        .num {
+
+            position: absolute;
+
+            font-size: 58px;
+
+            font-weight: 900;
+
+            line-height: 1;
+
+        }
+
+        .num.three {
+
+            top: 45px;
+
+            right: 38px;
+
+        }
+
+        .title {
+
+            position: absolute;
+
+            left: 0;
+
+            top: 275px;
+
+            font-size: 38px;
+
+            font-weight: 900;
+
+            letter-spacing: 0.18em;
+
+            line-height: 1.25;
+
+        }
+
+        .putting {
+
+            position: absolute;
+
+            left: 95px;
+
+            top: 465px;
+
+            font-size: 38px;
+
+            font-weight: 900;
+
+            letter-spacing: 0.18em;
+
+            line-height: 1.25;
+
+        }
+
+        .back {
+
+            position: absolute;
+
+            left: 445px;
+
+            top: 765px;
+
+            font-size: 38px;
+
+            font-weight: 900;
+
+            letter-spacing: 0.18em;
+
+            line-height: 1.25;
+
+        }
+
+        .credit {
+
+            margin-top: 22px;
+
+            font-size: 12px;
+
+            font-weight: 900;
+
+            letter-spacing: 0.35em;
+
+            line-height: 1.45;
+
+        }
+
+        .credit span {
+
+            display: block;
+
+            font-style: italic;
+
+            font-weight: 700;
+
+        }
+
+        @media (max-width: 600px) {
+
+            .page {
+
+                width: 92vw;
+
+                margin-top: 30px;
+
+            }
+
+            .grid {
+
+                grid-auto-rows: 12vw;
+
+                gap: 4px;
+
+            }
+
+            .year,
+
+            .num {
+
+                font-size: 42px;
+
+            }
+
+            .title,
+
+            .putting,
+
+            .back {
+
+                font-size: 26px;
+
+            }
+
+            .title {
+
+                top: 210px;
+
+            }
+
+            .putting {
+
+                top: 365px;
+
+                left: 50px;
+
+            }
+
+            .back {
+
+                top: 620px;
+
+                left: 45%;
+
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ローディング画面 -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="squares-container" id="squaresContainer"></div>
+    </div>
+
+    <main class="page">
+
+        <div class="year">201</div>
+
+        <div class="num three">3</div>
+
+        <div class="grid">
+
+            <div class="tile t1"></div>
+
+            <div class="tile t2"></div>
+
+            <div class="tile t3"></div>
+
+            <div class="tile t4"></div>
+
+            <div class="tile t5"></div>
+
+            <div class="tile t6"></div>
+
+            <div class="tile t7"></div>
+
+            <div class="tile t8"></div>
+
+            <div class="tile t9"></div>
+
+            <div class="tile t10"></div>
+
+            <div class="tile t11"></div>
+
+            <div class="tile t12"></div>
+
+            <div class="tile t13"></div>
+
+            <div class="tile t14"></div>
+
+            <div class="tile t15"></div>
+
+            <div class="tile t16"></div>
+
+            <div class="tile t17"></div>
+
+            <div class="tile t18"></div>
+
+            <div class="tile t19"></div>
+
+            <div class="tile t20"></div>
+
+            <div class="tile t21"></div>
+
+            <div class="tile t22"></div>
+
+            <div class="tile t23"></div>
+
+            <div class="tile t24"></div>
+
+            <div class="tile t25"></div>
+
+            <div class="tile t26"></div>
+
+            <div class="tile t27"></div>
+
+            <div class="tile t28"></div>
+
+            <div class="tile t29"></div>
+
+            <div class="tile t30"></div>
+
+            <div class="tile t31"></div>
+
+            <div class="tile t32"></div>
+
+            <div class="tile t33"></div>
+
+            <div class="tile t34"></div>
+
+        </div>
+
+        <h1 class="title">QUAKE<br>CITY</h1>
+
+        <div class="putting">PUTTING<br>THINGS</div>
+
+        <div class="back">BACK<br>TOGETHER</div>
+
+        <div class="credit">
+
+            FLIPCITY
+
+            <span>STARING:</span>
+
+            <span>MICHEAL CLINTON</span>
+
+            <span>DYLAN HALL</span>
+
+            <span>BRENT HAINSWORTH</span>
+
+            <span>LIAM SMITH</span>
+
+        </div>
+
+    </main>
+
+    <script>
+        // ローディング画面に四角形を生成
+        const colors = [
+            '#5b8d7f', '#f0a8c5', '#4a90e2', '#f5c563',
+            '#2c2c2c', '#d4876e', '#a8d5a8', '#f4a460',
+            '#e67e7e', '#7fd3d0', '#f5d8a5', '#8b7d6b',
+            '#c5a8d4', '#f0a8a8', '#a8d4f0'
+        ];
+
+        const squareAnimations = ['windBlow1', 'windBlow2', 'windBlow3', 'windBlow4', 'windBlow5'];
+
+        const squaresContainer = document.getElementById('squaresContainer');
+
+        function createSquares() {
+            // グリッドコンテナを作成
+            const gridWrapper = document.createElement('div');
+            gridWrapper.className = 'grid-wrapper';
+
+            const squareAnimations = ['windBlow1', 'windBlow2', 'windBlow3', 'windBlow4', 'windBlow5'];
+
+            // 6×6 = 36個の四角形をグリッド状に配置
+            for (let i = 0; i < 36; i++) {
+                const square = document.createElement('div');
+                square.className = 'square';
+
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                square.style.backgroundColor = randomColor;
+
+                // ランダムなアニメーションを各四角形に適用
+                const randomAnimation = squareAnimations[Math.floor(Math.random() * squareAnimations.length)];
+                const randomDuration = Math.random() * 1.5 + 2.5; // 2.5s～4s
+                const randomDelay = Math.random() * 0.6;
+
+                square.style.animation = `${randomAnimation} ${randomDuration}s ease-in forwards`;
+                square.style.animationDelay = randomDelay + 's';
+
+                gridWrapper.appendChild(square);
+            }
+
+            squaresContainer.appendChild(gridWrapper);
+        }
+
+        // ページ読み込み完了時にローディング画面を非表示
+        function hideLoadingScreen() {
+            const loadingScreen = document.getElementById('loadingScreen');
+            loadingScreen.classList.add('hidden');
+        }
+
+        // ページの読み込み完了時（Window.onloadまたはDOMContentLoaded）
+        window.addEventListener('load', function () {
+            // 5秒間表示してからローディング画面を非表示
+            setTimeout(hideLoadingScreen, 5000);
+        });
+
+        // 初期化
+        createSquares();
+    </script>
+
+</body>
+
+</html>
